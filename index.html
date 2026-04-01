@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Học Bảng Cửu Chương Siêu Vui</title>
+    <style>
+        :root {
+            --primary: #00d2d3;
+            --primary-dark: #01a3a4;
+            --btn-green: #1dd1a1;
+            --btn-green-dark: #10ac84;
+            --btn-red: #ff6b6b;
+            --btn-red-dark: #ee5253;
+            --btn-yellow: #feca57;
+            --btn-yellow-dark: #ff9f43;
+            --btn-purple: #f368e0;
+            --btn-purple-dark: #ff9ff3;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Fredoka One', cursive, sans-serif;
+            /* Background họa tiết chấm bi vui nhộn */
+            background-color: #ff9ff3;
+            background-image: radial-gradient(#fff 15%, transparent 16%), radial-gradient(#fff 15%, transparent 16%);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            color: #333;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 30px;
+            border: 8px solid #fff;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            max-width: 550px;
+            width: 90%;
+            position: relative;
+        }
+
+        h1 { 
+            color: #ff6b6b; 
+            font-size: 2.8rem; 
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 0px #feca57;
+        }
+
+        h3 { color: #5f27cd; font-size: 1.5rem; }
+
+        .screen { display: none; animation: fadeIn 0.5s; }
+        .screen.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Tùy chỉnh Checkbox thành các thẻ nút bấm */
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .checkbox-item { cursor: pointer; display: inline-block; }
+        .checkbox-item input { display: none; }
+        .checkbox-item span {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #ecf0f1;
+            border: 3px solid #bdc3c7;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            color: #7f8c8d;
+            transition: 0.2s;
+            box-shadow: 0 4px 0 #bdc3c7;
+        }
+        .checkbox-item input:checked + span {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 var(--primary-dark);
+        }
+        .checkbox-item input:checked + span:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 var(--primary-dark);
+        }
+
+        /* Tùy chỉnh Input & Options */
+        .input-group { 
+            margin: 20px 0; 
+            font-size: 1.3rem; 
+            font-weight: bold;
+            color: #34495e;
+        }
+        .input-group input {
+            font-size: 1.5rem;
+            width: 80px;
+            text-align: center;
+            border-radius: 15px;
+            border: 3px solid var(--primary);
+            padding: 5px;
+            font-weight: bold;
+            color: var(--primary-dark);
+            outline: none;
+        }
+
+        .time-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .time-btn {
+            font-size: 1.2rem;
+            padding: 10px 20px;
+            background-color: #ecf0f1;
+            color: #7f8c8d;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: bold;
+            box-shadow: 0 5px 0 #bdc3c7;
+            font-family: inherit;
+        }
+        .time-btn.active {
+            background-color: #ff9f43;
+            color: white;
+            box-shadow: 0 5px 0 #d35400;
+        }
+        .time-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 0px 0 #bdc3c7;
+        }
+
+        .btn-main {
+            font-size: 1.8rem;
+            padding: 15px 40px;
+            background-color: var(--btn-green);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 8px 0 var(--btn-green-dark);
+            transition: 0.2s;
+            margin-top: 10px;
+            font-family: inherit;
+        }
+        .btn-main:hover { filter: brightness(1.1); }
+        .btn-main:active { transform: translateY(8px); box-shadow: 0 0px 0 var(--btn-green-dark); }
+
+        /* Màn hình làm bài */
+        .timer-container {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #f39c12;
+            margin-bottom: 5px;
+            height: 45px;
+            background: #fff3e0;
+            border-radius: 20px;
+            display: inline-block;
+            padding: 5px 20px;
+            border: 3px solid #ffe0b2;
+        }
+        .timer-container.danger {
+            color: white;
+            background: #e74c3c;
+            border-color: #c0392b;
+            animation: pulse 0.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+
+        .question-text {
+            font-size: 5rem;
+            margin: 10px 0 20px 0;
+            color: #5f27cd;
+            font-weight: bold;
+            text-shadow: 2px 2px 0px #c8d6e5;
+        }
+
+        .feedback {
+            font-size: 1.8rem;
+            height: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        /* Animations cho kết quả */
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-20px);}
+            60% {transform: translateY(-10px);}
+        }
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        .feedback.correct { color: #1dd1a1; animation: bounce 1s ease; }
+        .feedback.wrong { color: #ff6b6b; animation: shake 0.5s ease; }
+
+        /* Lưới đáp án */
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .answer-btn {
+            font-size: 3rem;
+            padding: 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            transition: 0.2s;
+            font-family: inherit;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.2);
+        }
+
+        .answer-btn:active { transform: translateY(8px); }
+
+        .color-0 { background-color: var(--btn-green); box-shadow: 0 8px 0 var(--btn-green-dark); }
+        .color-0:active { box-shadow: 0 0px 0 var(--btn-green-dark); }
+        
+        .color-1 { background-color: var(--btn-red); box-shadow: 0 8px 0 var(--btn-red-dark); }
+        .color-1:active { box-shadow: 0 0px 0 var(--btn-red-dark); }
+        
+        .color-2 { background-color: var(--btn-yellow); box-shadow: 0 8px 0 var(--btn-yellow-dark); }
+        .color-2:active { box-shadow: 0 0px 0 var(--btn-yellow-dark); }
+        
+        .color-3 { background-color: var(--btn-purple); box-shadow: 0 8px 0 var(--btn-purple-dark); }
+        .color-3:active { box-shadow: 0 0px 0 var(--btn-purple-dark); }
+
+        .score-text { font-size: 4rem; color: #ff9f43; margin: 20px 0; text-shadow: 2px 2px 0px #feca57;}
+
+        @media (max-width: 480px) {
+            h1 { font-size: 2.2rem; }
+            .question-text { font-size: 4rem; }
+            .answer-btn { font-size: 2.2rem; padding: 15px; }
+            .time-btn { padding: 10px 15px; }
+            .checkbox-item span { padding: 8px 15px; font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="setup-screen" class="screen active">
+        <h1>🚀 Học Cửu Chương 🌟</h1>
+        
+        <h3>Bé muốn học bảng nào? 👇</h3>
+        <div class="checkbox-group" id="tables-container">
+            </div>
+
+        <div class="input-group">
+            <label>⏳ Thời gian mỗi câu:</label>
+            <div class="time-buttons">
+                <button class="time-btn active" onclick="selectTime(5, this)">5s</button>
+                <button class="time-btn" onclick="selectTime(10, this)">10s</button>
+                <button class="time-btn" onclick="selectTime(15, this)">15s</button>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label for="question-count">🎯 Số câu hỏi: </label>
+            <input type="number" id="question-count" value="10" min="1" max="100">
+        </div>
+        
+        <button class="btn-main" onclick="startGame()">BẮT ĐẦU CHƠI!</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="timer-container" id="timer-display"></div>
+        <div class="feedback" id="feedback-text"></div>
+        <div class="question-text" id="question-text"></div>
+        <div class="answers-grid" id="answers-grid">
+            </div>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h1>🎉 TUYỆT VỜI! 🎉</h1>
+        <h3>Điểm của bé là:</h3>
+        <div class="score-text" id="score-text"></div>
+        <button class="btn-main" onclick="resetGame()">CHƠI LẠI NÀO!</button>
+    </div>
+</div>
+
+<script>
+    let queue = [];
+    let currentQuestion = null;
+    let attempts = 0;
+    let correctCount = 0;
+    let totalQuestions = 0;
+    let isProcessing = false;
+    let bgmInterval = null;
+    
+    let selectedTimeLimit = 5; 
+    let countdownInterval = null;
+    let timeLeft = 0;
+
+    // Khởi tạo Checkbox dễ thương
+    const tablesContainer = document.getElementById('tables-container');
+    for (let i = 2; i <= 9; i++) {
+        const label = document.createElement('label');
+        label.className = 'checkbox-item';
+        label.innerHTML = `
+            <input type="checkbox" value="${i}" ${i===2 ? 'checked' : ''}>
+            <span>Bảng ${i}</span>
+        `;
+        tablesContainer.appendChild(label);
+    }
+
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx;
+
+    function initAudio() {
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, type, duration, vol) {
+        if(!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playClick() { playTone(600, 'square', 0.1, 0.1); }
+    function playCorrect() {
+        playTone(523.25, 'square', 0.1, 0.1);
+        setTimeout(() => playTone(659.25, 'square', 0.2, 0.1), 100);
+    }
+    function playWrong() { playTone(200, 'sawtooth', 0.3, 0.1); }
+    function playTick() { playTone(800, 'square', 0.05, 0.05); }
+    function playWin() {
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+            setTimeout(() => playTone(freq, 'square', 0.2, 0.1), i * 150);
+        });
+    }
+
+    function startBGM() {
+        stopBGM();
+        const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 523.25, 392.00];
+        let step = 0;
+        bgmInterval = setInterval(() => {
+            const freq = notes[step % notes.length];
+            playTone(step % 2 === 0 ? freq / 2 : freq, 'square', 0.1, 0.03);
+            step++;
+        }, 150);
+    }
+
+    function stopBGM() {
+        if(bgmInterval) {
+            clearInterval(bgmInterval);
+            bgmInterval = null;
+        }
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function selectTime(seconds, btnElement) {
+        initAudio();
+        playClick();
+        selectedTimeLimit = seconds;
+        
+        document.querySelectorAll('.time-btn').forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+    }
+
+    function startGame() {
+        initAudio();
+        playClick();
+        
+        const checkboxes = document.querySelectorAll('#tables-container input:checked');
+        const selectedTables = Array.from(checkboxes).map(cb => parseInt(cb.value));
+        
+        if (selectedTables.length === 0) {
+            alert('Bé ơi, hãy chọn ít nhất một bảng cửu chương nhé! 😉');
+            return;
+        }
+
+        totalQuestions = parseInt(document.getElementById('question-count').value);
+        if (isNaN(totalQuestions) || totalQuestions < 1) totalQuestions = 10;
+        
+        correctCount = 0;
+        queue = [];
+
+        for (let i = 0; i < totalQuestions; i++) {
+            const a = selectedTables[Math.floor(Math.random() * selectedTables.length)];
+            // ĐÃ SỬA: Lấy số ngẫu nhiên từ 2 đến 9 (Bỏ x1 và x10)
+            const b = Math.floor(Math.random() * 8) + 2; 
+            
+            queue.push({ a, b, ans: a * b, repeatCount: 0 });
+        }
+
+        switchScreen('quiz-screen');
+        loadNextQuestion();
+        startBGM();
+    }
+
+    function switchScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function startTimer(time = selectedTimeLimit) {
+        clearInterval(countdownInterval);
+        timeLeft = time; 
+        updateTimerUI();
+
+        countdownInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerUI();
+
+            if (timeLeft > 0 && timeLeft <= 3) {
+                playTick();
+            }
+
+            if (timeLeft <= 0) {
+                clearInterval(countdownInterval);
+                handleTimeOut();
+            }
+        }, 1000);
+    }
+
+    function stopTimer() {
+        clearInterval(countdownInterval);
+    }
+
+    function updateTimerUI() {
+        const timerDisplay = document.getElementById('timer-display');
+        if (timeLeft > 0) {
+            timerDisplay.innerText = `⏰ ${timeLeft}s`;
+        } else {
+            timerDisplay.innerText = `⏰ 0s`;
+        }
+
+        if (timeLeft <= 2) {
+            timerDisplay.classList.add('danger');
+        } else {
+            timerDisplay.classList.remove('danger');
+        }
+    }
+
+    function disableAllButtons() {
+        const btns = document.querySelectorAll('.answer-btn');
+        btns.forEach(btn => btn.disabled = true);
+    }
+
+    function handleTimeOut() {
+        if (isProcessing) return;
+        isProcessing = true;
+        disableAllButtons();
+        
+        playWrong();
+        const feedback = document.getElementById('feedback-text');
+        feedback.innerText = `Hết giờ! Đáp án là ${currentQuestion.ans} 😢`;
+        
+        // Kích hoạt lại animation bằng cách gỡ ra gán lại class
+        feedback.classList.remove('wrong');
+        void feedback.offsetWidth; 
+        feedback.classList.add('wrong');
+        
+        if (currentQuestion.repeatCount < 2) {
+            currentQuestion.repeatCount++;
+            const insertIndex = Math.min(2, queue.length);
+            queue.splice(insertIndex, 0, {...currentQuestion});
+        }
+        
+        setTimeout(loadNextQuestion, 1500);
+    }
+
+    function loadNextQuestion() {
+        if (queue.length === 0) {
+            endGame();
+            return;
+        }
+        
+        currentQuestion = queue.shift();
+        attempts = 0;
+        isProcessing = false;
+        
+        document.getElementById('question-text').innerText = `${currentQuestion.a} x ${currentQuestion.b} = ?`;
+        
+        const feedback = document.getElementById('feedback-text');
+        feedback.innerText = '';
+        feedback.className = 'feedback';
+        
+        renderAnswers();
+        startTimer(); 
+    }
+
+    function renderAnswers() {
+        const correctAns = currentQuestion.ans;
+        let answers = [correctAns];
+
+        while (answers.length < 4) {
+            const offset = Math.floor(Math.random() * 5) + 1;
+            const isPlus = Math.random() > 0.5;
+            const wrongAns = correctAns + (isPlus ? offset : -offset);
+            
+            if (wrongAns > 0 && !answers.includes(wrongAns)) {
+                answers.push(wrongAns);
+            }
+        }
+
+        shuffleArray(answers);
+        const colorClasses = ['color-0', 'color-1', 'color-2', 'color-3'];
+        shuffleArray(colorClasses);
+
+        const grid = document.getElementById('answers-grid');
+        grid.innerHTML = '';
+
+        answers.forEach((ans, index) => {
+            const btn = document.createElement('button');
+            btn.className = `answer-btn ${colorClasses[index]}`;
+            btn.innerText = ans;
+            btn.onclick = () => checkAnswer(ans, btn);
+            grid.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedAns, btnElement) {
+        if (isProcessing) return;
+        isProcessing = true;
+        stopTimer();
+        disableAllButtons();
+        
+        const feedback = document.getElementById('feedback-text');
+
+        if (selectedAns === currentQuestion.ans) {
+            playCorrect();
+            feedback.innerText = "Chính xác! 🌟";
+            
+            feedback.classList.remove('correct');
+            void feedback.offsetWidth; 
+            feedback.classList.add('correct');
+
+            if (attempts === 0) correctCount++;
+            
+            setTimeout(loadNextQuestion, 1000);
+        } else {
+            playWrong();
+            attempts++;
+            
+            if (attempts === 1) {
+                feedback.innerText = "Chưa đúng, thử lại nha! 💡";
+                feedback.classList.remove('wrong');
+                void feedback.offsetWidth;
+                feedback.classList.add('wrong');
+
+                setTimeout(() => {
+                    renderAnswers();
+                    isProcessing = false;
+                    
+                    if (timeLeft > 0) {
+                        startTimer(timeLeft); 
+                    } else {
+                        handleTimeOut();
+                    }
+                }, 1000);
+            } else {
+                feedback.innerText = `Sai rồi! Đáp án là ${currentQuestion.ans} 😔`;
+                feedback.classList.remove('wrong');
+                void feedback.offsetWidth;
+                feedback.classList.add('wrong');
+                
+                if (currentQuestion.repeatCount < 2) {
+                    currentQuestion.repeatCount++;
+                    const insertIndex = Math.min(2, queue.length);
+                    queue.splice(insertIndex, 0, {...currentQuestion});
+                }
+
+                setTimeout(loadNextQuestion, 1500);
+            }
+        }
+    }
+
+    function endGame() {
+        stopBGM();
+        stopTimer();
+        playWin();
+        switchScreen('result-screen');
+        document.getElementById('score-text').innerText = `🏆 ${correctCount} / ${totalQuestions} 🏆`;
+    }
+
+    function resetGame() {
+        playClick();
+        stopTimer();
+        switchScreen('setup-screen');
+    }
+</script>
+
+</body>
+</html>
